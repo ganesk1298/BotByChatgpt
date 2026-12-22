@@ -33,7 +33,11 @@ def run_bot(config: BotConfig, symbol: str | None = None) -> None:
     trading_symbol = symbol or f"{config.base_currency}/{config.quote_currency}"
 
     prices = fetch_prices(exchange, trading_symbol, config.timeframe, config.ohlcv_limit)
-    signal = generate_signal(prices, config.prediction_threshold)
+    try:
+        signal = generate_signal(prices, config.prediction_threshold)
+    except ValueError as exc:
+        logging.error("Skipping %s: %s", trading_symbol, exc)
+        return
 
     logging.info(
         "Signal for %s: %s (predicted %.2f vs last %.2f)",
